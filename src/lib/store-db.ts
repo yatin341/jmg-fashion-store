@@ -46,27 +46,52 @@ function getSupabaseAdmin(): SupabaseClient | null {
   );
 }
 
-function readLocalDb(): LocalDbSchema {
-  const dir = path.dirname(LOCAL_DB_PATH);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  if (!fs.existsSync(LOCAL_DB_PATH)) {
-    const initial: LocalDbSchema = {
-      products: SEED_PRODUCTS,
-      reviews: SEED_REVIEWS,
-      wishlists: [],
-      orders: [],
-      runway_looks: RUNWAY_LOOKS,
-    };
-    fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(initial, null, 2));
-    return initial;
+let memoryDbFallback: LocalDbSchema | null = null;
+
+function resolveWritableDbPath(): string {
+  try {
+    const dir = path.dirname(LOCAL_DB_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    return LOCAL_DB_PATH;
+  } catch {
+    const tmpDir = path.join("/tmp", "jmg-shared-data");
+    try {
+      if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
+    } catch {}
+    return path.join(tmpDir, "jmg-local-db.json");
   }
-  return JSON.parse(fs.readFileSync(LOCAL_DB_PATH, "utf8")) as LocalDbSchema;
+}
+
+function readLocalDb(): LocalDbSchema {
+  if (memoryDbFallback) return memoryDbFallback;
+  const initial: LocalDbSchema = {
+    products: SEED_PRODUCTS,
+    reviews: SEED_REVIEWS,
+    wishlists: [],
+    orders: [],
+    runway_looks: RUNWAY_LOOKS,
+  };
+  try {
+    const dbPath = resolveWritableDbPath();
+    if (!fs.existsSync(dbPath)) {
+      fs.writeFileSync(dbPath, JSON.stringify(initial, null, 2));
+      return initial;
+    }
+    return JSON.parse(fs.readFileSync(dbPath, "utf8")) as LocalDbSchema;
+  } catch {
+    memoryDbFallback = initial;
+    return memoryDbFallback;
+  }
 }
 
 function writeLocalDb(data: LocalDbSchema): void {
-  const dir = path.dirname(LOCAL_DB_PATH);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2));
+  memoryDbFallback = data;
+  try {
+    const dbPath = resolveWritableDbPath();
+    fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+  } catch {
+    // Non-fatal on read-only serverless filesystems
+  }
 }
 
 function attachReviewStats(products: Product[], reviews: Review[]): Product[] {
