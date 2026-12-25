@@ -1,7 +1,3 @@
--- =============================================================================
--- JMG MENSWEAR — SUPABASE POSTGRESQL SCHEMA & ROW-LEVEL SECURITY (RLS)
--- Run this entire script inside your Supabase SQL Editor.
--- =============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -140,9 +136,6 @@ CREATE TRIGGER trg_products_updated_at
   BEFORE UPDATE ON public.products
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
--- =============================================================================
--- ROW LEVEL SECURITY (RLS)
--- =============================================================================
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.wishlists ENABLE ROW LEVEL SECURITY;
@@ -184,7 +177,3 @@ CREATE POLICY "Public read reviews"
   ON public.reviews FOR SELECT
   USING (true);
 
--- Note: All writes (products admin edits, orders, order_items, reviews, wishlists)
--- are routed securely through our Next.js server API routes using SUPABASE_SERVICE_ROLE_KEY,
--- which verifies admin session cookies, validates payloads with Zod, and protects customer PII.
--- No public INSERT/UPDATE/DELETE policies are exposed on orders/products!
