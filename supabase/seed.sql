@@ -1,7 +1,4 @@
--- =============================================================================
--- JMG MENSWEAR — INITIAL SEED DATA FOR SUPABASE
--- Run this after supabase/schema.sql inside Supabase SQL Editor.
--- =============================================================================
+
 
 INSERT INTO public.products (id, slug, name, category, description, fabric_details, price, compare_at_price, in_stock, stock_quantity, sizes, colors, image_url, gallery_urls, badge, featured)
 VALUES
