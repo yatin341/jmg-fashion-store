@@ -1,8 +1,4 @@
--- =============================================================================
--- JMG STORE — 20 MEN'S CLOTHES & PANTS PRODUCTS FOR SUPABASE
--- Paste & Run inside Supabase SQL Editor (after running supabase/schema.sql).
--- All 20 products are 100% editable, restockable & deletable via JMG Admin Login.
--- =============================================================================
+
 
 INSERT INTO public.products (
   id, slug, name, category, description, fabric_details,
